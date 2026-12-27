@@ -102,7 +102,7 @@ def main(argv=None) -> None:
     for run, run_loss in enumerate(losses):
         print(f"run {run}: mean epoch loss {run_loss:.6g}")
     # Averaging keeps the sum constraint. With the states as input, it also evens out which split of the total each
-    # run settles on (see docs/notes.md). A run whose loss blew up is left out.
+    # run settles on (see docs/settings.md). A run whose loss blew up is left out.
     ok = np.isfinite(losses)
     if not ok.any():
         raise SystemExit("every run diverged")

@@ -8,7 +8,7 @@ import pandas as pd
 REPO = Path(__file__).resolve().parents[2]
 TIME_FORMAT = "%d-%b-%Y %H:%M:%S"  # "01-Dec-2017 00:05:00", used in every processed file
 VALIDATION_SHARE = 0.3  # share of the time blocks held out as test rows
-TRAINING_ROWS = 19_600  # drawn at random, chosen on October (docs/notes.md)
+TRAINING_ROWS = 19_600  # drawn at random, chosen on October (docs/settings.md)
 _CLOCK = np.array([f"{s // 3600:02d}:{s // 60 % 60:02d}:{s % 60:02d}" for s in range(86400)])
 
 

@@ -1,7 +1,7 @@
 # Power per machine from one factory meter
 
 > **In short:** give it the power on one meter that feeds a factory's machines, and which machines are on. It tells you how much power each machine uses.
-> Best method: **Gaussian allocation** on the meter's [per-phase readings](#per-phase-readings), off by **2.1 W** per machine on average, against 16.9 W for a simple split.
+> Best method: **Gaussian allocation** on the meter's [per-phase readings](#per-phase-readings), off by **2.1 W** per machine on average, against 16.9 W for splitting the total by each machine's average power.
 
 ## What it does
 
@@ -14,7 +14,7 @@ flowchart LR
     method --> mn["...<br/>Machine N:<br/>power"]
 ```
 
-* **In:** the power on one meter that feeds only these machines, ideally on each phase, and each machine's on/off state, e.g. from the plant's control system (PLC).
+* **In:** the power on one meter that feeds only these machines, ideally on each phase, and each machine's on/off state, for example from the plant's control system (PLC).
 * **Out:** each machine's power, for every sample.
 * **Why it helps:** no meter is needed on each machine. This is called NILM: non-intrusive load monitoring.
 * **Where it's used:** known as virtual submetering, done before for the parts of a [machine tool](https://link.springer.com/chapter/10.1007/978-3-030-02203-7_9) and for [HVAC in buildings](https://arxiv.org/abs/1509.05421). This repo tests it on whole machines.
@@ -29,7 +29,7 @@ A factory meter reads more than one total:
 
 ![Three panels from 08:30 to 09:50 on 5 December 2017: total active power, then active and reactive power on each of the three phases. From 08:40 to 09:23 the HighTemperatureOven heats: the total rises to 5 to 8 kW, and reactive power rises to about +4 kvar on L1 and +3 kvar on L2 and falls to about -3.5 kvar on L3. From 09:17 to 09:44 the SolderingOven heats: the total reaches 12 kW, then cycles, active power rises on L2 and L3 only, and reactive power stays near 0.](docs/phases_example.png)
 
-*Each oven heats on its own phases, with its own reactive power.*
+*The two ovens load the phases differently, in both active and reactive power.*
 
 ## Try it
 
@@ -53,7 +53,11 @@ Every Python folder has a self-check: `uv run src/<folder>/test_<name>.py`.
 | [Hart-inspired](docs/methods.md#hart-inspired) | [`src/hart_inspired`](src/hart_inspired) | Reads each machine's power from the drop in the total when it switches off, an idea from [Hart's 1992 NILM method](https://doi.org/10.1109/5.192069). |
 
 * **How each method works:** [docs/methods.md](docs/methods.md).
-* **Every number and design choice:** [docs/notes.md](docs/notes.md).
+* **Every command:** [docs/run.md](docs/run.md).
+* **Files, terms, and options:** [docs/reference.md](docs/reference.md).
+* **Every number:** [docs/results.md](docs/results.md).
+* **Why these settings, and what was tried and dropped:** [docs/settings.md](docs/settings.md).
+* **Why the limits exist:** [docs/limits.md](docs/limits.md).
 
 ![Two rows, one per oven. Left: its metered power on the morning of 5 December 2017. Right, on the same power axis: the three bell curves Gaussian allocation learned for it, which sit where the meter reads: idle near 100 W, and heating at a few kW.](docs/levels_example.png)
 
@@ -61,7 +65,7 @@ Every Python folder has a self-check: `uv run src/<folder>/test_<name>.py`.
 
 ## Results
 
-**Gaussian allocation wins on every HIPE group, by far with the per-phase readings.**
+**Gaussian allocation wins on every HIPE group, and the per-phase readings cut its error to a third.**
 
 ![Two panels from the morning of 5 December 2017: the metered power of two ovens, each with Gaussian allocation's estimate from the per-phase readings, which follows both meters closely.](docs/allocation_example.png)
 
@@ -77,7 +81,7 @@ Every Python folder has a self-check: `uv run src/<folder>/test_<name>.py`.
 | [Gaussian allocation](docs/methods.md#gaussian-allocation), total only | 6.2 | 101 |
 | [Neural network](docs/methods.md#neural-network), per-phase readings | 8.4 | 136 |
 | [Neural network](docs/methods.md#neural-network), total only | 11.4 | 185 |
-| [Simple split](docs/methods.md#baselines) by each machine's average power | 16.9 | 273 |
+| [Proportional split](docs/methods.md#baselines), by each machine's average power | 16.9 | 273 |
 | [Hart-inspired](docs/methods.md#hart-inspired) | 49.6 | 789 |
 | [Guess 0 W](docs/methods.md#baselines) | 51.4 | 820 |
 
@@ -89,8 +93,8 @@ On a second dataset, [IMDELD](https://ieee-dataport.org/open-access/industrial-m
 
 ## Limits
 
-* **The total must hold only the machines' power.** Meter the machines' feeder on its own. HIPE's main meter is 96% other load, and there it does worse than guessing 0 W. [Why.](docs/notes.md#how-the-total-is-made)
-* **It needs each machine's on/off state,** e.g. from the plant's control system. Small delays and glitches cost little. [How much.](docs/notes.md#why-the-states-must-be-given)
+* **The total must hold only the machines' power.** Meter the machines' feeder on its own. HIPE's main meter is 96% other load, and there Gaussian allocation does worse than guessing 0 W. [Why the main meter fails](docs/limits.md#why-the-total-must-hold-only-the-machines-power).
+* **It needs each machine's on/off state,** for example from the plant's control system. A 10 s delay costs little, but flipping 1% of the readings doubles the best method's error. [Tests with wrong states](docs/limits.md#what-wrong-states-cost).
 * **Machines that always run together can't be told apart.**
 
 ## License

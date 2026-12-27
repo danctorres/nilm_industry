@@ -30,8 +30,8 @@
 
 > **In short:** the total and the on/off states. Never the machines' own meters.
 
-* **The total:** the plant meter's power, every second. Gaussian allocation and the neural network can also take its [per-phase readings](#with-per-phase-readings).
-* **The states:** for each machine, on or off, every second, e.g. from the plant's control system. [How they are made here.](notes.md#on-or-off)
+* **The total:** the power on one meter that feeds only these machines, every second. On HIPE it is the [sum of the machines' meters](reference.md#the-total). Gaussian allocation and the neural network can also take its [per-phase readings](#with-per-phase-readings).
+* **The states:** for each machine, on or off, every second, for example from the plant's control system. [How they are made here.](reference.md#on-or-off)
 * **Training rows:** 19,600 seconds of November to learn from. Each method then splits every second of December.
 * **The machines' own meters** are only used to score the result, never to train.
 * **An OFF machine gets 0 W** from every method. What's left to decide is how the running machines share the total.
@@ -43,7 +43,7 @@
 * **One machine on:** easy. It gets the whole total.
 * **Two or more on:** 2,500 + 500, 2,000 + 1,000 and 1,500 + 1,500 all add up to 3,000 W. The total alone can't say which split is right.
 * **So every method needs a rule**, learned from the training rows, to pick a split.
-* **Machines that always run together** can't be told apart by any rule. That's why no method does much better than a simple guess on IMDELD: [Why IMDELD cannot be split](notes.md#why-imdeld-cannot-be-split).
+* **Machines that always run together** can't be told apart by any rule. That's why no method does much better than a simple guess on IMDELD: [Why IMDELD cannot be split](limits.md#why-imdeld-cannot-be-split).
 
 ## Baselines
 
@@ -73,13 +73,13 @@
 
 > **In short:** learn how much each machine's power varies, then give most of any leftover to the machine that varies most. The best method: 6.2 W, or 2.1 W with the per-phase readings.
 
-**Idea:** a steady machine is probably at its usual power, so whatever the total adds on top belongs to the machine that swings.
+**Idea:** a steady machine is probably at its usual power, so most of the leftover belongs to the machine whose power varies.
 
 **Steps:**
 1. **Learn each machine's power while it's on** as a bell curve: a typical value and a spread. It learns them from the training totals and states alone. See [How it learns the curves](#how-it-learns-the-curves).
 2. **At each second,** add up the running machines' typical values and compare that with the total. The difference is the leftover.
 3. **Share the leftover** in proportion to each machine's variance (its spread squared). The estimates then add up to the total.
-4. **3 levels per machine** (the default): each machine gets three bell curves, e.g. idle, warming up and heating. It tries every combination of the running machines' levels, weights each by how well it explains the total, and averages them.
+4. **3 levels per machine** (the default): each machine gets three bell curves, for example idle, warming up and heating. It tries every combination of the running machines' levels, weights each by how well it explains the total, and averages them.
 
 **Example, 1 level:**
 * Typical values: 2,000 + 500 = 2,500 W. Leftover: 3,000 − 2,500 = 500 W.
@@ -104,7 +104,7 @@
 
 > **In short:** guess the curves, split the training totals with them, re-learn the curves from those splits, and repeat until nothing changes. This loop is called EM (expectation-maximisation).
 
-**Why it has to guess first:** it's a chicken-and-egg problem.
+**Why it has to guess first:** each unknown depends on the other.
 * To split a total, it needs each machine's curve.
 * To learn a machine's curve, it needs that machine's share of many totals.
 * It never sees a machine's own meter, so it can't measure either one directly.
@@ -144,7 +144,7 @@
 | 20 | 2,159 ± 245 | 511 ± 5 |
 | 50, settled | 2,160 ± 246 | 510 ± 3 |
 
-* **What happened:** the Pump ran alone once, at 510 W, and no row says otherwise. So EM pins the Pump at 510 W and gives every leftover to the Oven. The 3 W is the smallest spread the code allows.
+* **What happened:** the Pump ran alone once, at 510 W, and no row says otherwise. So EM keeps the Pump at 510 W and gives every leftover to the Oven. The 3 W is the smallest spread the code allows.
 * **Rows where a machine runs alone**, or next to steady machines, are what shape its curve. The curves then decide how to split the mixed rows.
 * **With real data** (19,600 rows), a machine that runs alone at different powers keeps a spread to match.
 
@@ -155,14 +155,14 @@
 * **See what it learned:** `allocation.py` prints each machine's levels.
 
 **Where it can go wrong:**
-* **The start matters.** Each round only improves on the last one, so EM can get stuck. On the four rows above, the code's own least-squares start gives both machines the same spread. So every leftover is split half and half, and it settles at Oven 2,030 W, Pump 640 W, ignoring row A, where the Pump ran alone at 510 W.
+* **The start matters.** Each round only improves on the last one, so EM can get stuck. On the four rows above, the code's own least-squares start gives both machines the same spread. So every leftover is split half and half, and it settles at Oven 2,030 W, Pump 640 W, even though in row A the Pump ran alone at 510 W.
 * **Machines that always switch on and off together** give it nothing to tell them apart. It warns about such pairs.
 
 ### With per-phase readings
 
 > **In short:** a three-phase meter gives 6 readings, not 1: active and reactive power on each phase. Machines that look alike in the total often differ in these. The error falls from 6.2 to 2.1 W.
 
-**Idea:** the same method, but each level is a bell curve over the 6 readings instead of over the total alone. A machine wired to phase 1 only adds to phase 1, and an oven's heater draws reactive power that a pump's motor doesn't. So the readings say which machine moved.
+**Idea:** the same method, but each level is a bell curve over the 6 readings instead of over the total alone. A machine wired to phase 1 only adds to phase 1, and each machine draws its own mix of active and reactive power. So the readings help to say which machine changed.
 
 **Steps:** as above, with three changes.
 1. **Each level** has a typical value for each of the 6 readings, and a spread that says how they vary together.
@@ -173,7 +173,7 @@
 * **From the total alone,** they look the same, so each gets 2,500 W.
 * **Per phase:** say Oven A is on phase 1 and Oven B on phases 2 and 3. Phase 1 reads 2,900 W, phases 2 and 3 read 2,100 W. **A ≈ 2,900 W, B ≈ 2,100 W.**
 
-**Good at:** HIPE, where the ovens sit on different phases, with different reactive power.
+**Good at:** HIPE, where the ovens differ in the phases they load, their reactive power, or both.
 **Bad at:** machines with the same phases and the same mix of active and reactive power. Then it does no better than the total alone.
 * **Needs** a meter that reports each phase, but not which phases each machine is on: it learns that from the training rows.
 * **Slower:** 4 times as long as the total alone on group 9 (5 min).
@@ -195,7 +195,7 @@
 * Scaled by 3,000 ÷ 2,900: **Oven ≈ 2,379 W, Pump ≈ 621 W.**
 * The missing 100 W went 79 W to the Oven and 21 W to the Pump, by size, even though the Pump barely varies.
 
-**Settings:** one hidden layer of 64 units, and the average of 5 networks from different random starts. The rest, and why: [Neural network settings](notes.md#neural-network-1).
+**Settings:** one hidden layer of 64 units, and the average of 5 networks from different random starts. The rest, and why: [Neural network settings](settings.md#neural-network).
 
 **Good at:** with the total alone, it beats the proportional split on every group.
 * **With the per-phase readings** (`--phases`) it does better still: 8.4 W.
@@ -227,6 +227,6 @@
 
 ## More
 
-* **Every number:** [Results per group](notes.md#results-per-group).
-* **Every option:** [Run the methods](notes.md#run-the-methods).
-* **Why the settings are what they are:** [How the settings were chosen](notes.md#how-the-settings-were-chosen).
+* **Every number:** [Results](results.md).
+* **Every command:** [Run the methods](run.md).
+* **Why the settings are what they are:** [How the settings were chosen](settings.md).
