@@ -15,6 +15,7 @@ from matplotlib.figure import Figure
 
 DOCS = Path(__file__).resolve().parent
 REPO = DOCS.parent
+IMAGES = DOCS / "images"
 TOTAL = 3000
 OVEN, PUMP = (2000, 800), (500, 50)  # typical power and spread (W), as in the example
 SURFACE, INK, MUTED = "#fcfcfb", "#0b0b0b", "#52514e"
@@ -70,7 +71,7 @@ def bell_curves() -> None:
         ax.set_title(f"{name}: {mu:,} ± {sd} W while on", loc="left", color=INK, fontsize=11)
     axes[1].set_xlabel("Power (W)", color=INK)
     axes[1].xaxis.set_major_formatter("{x:,.0f}")
-    fig.savefig(DOCS / "allocation_idea.png", dpi=120)
+    fig.savefig(IMAGES / "allocation_idea.png", dpi=120)
 
 
 # README example: HIPE group 9 (machines 2 to 10 in file order), a busy December morning
@@ -105,7 +106,7 @@ def hipe_example() -> None:
     fig.legend(*axes[0].get_legend_handles_labels(), loc="outside upper right", ncols=2, frameon=False, labelcolor=INK)
     axes[-1].xaxis.set_major_formatter(DateFormatter("%H:%M"))
     axes[-1].set_xlabel("5 December 2017 (UTC)", color=INK)
-    fig.savefig(DOCS / "allocation_example.png", dpi=100)
+    fig.savefig(IMAGES / "allocation_example.png", dpi=100)
 
 
 def levels_example() -> None:
@@ -148,7 +149,7 @@ def levels_example() -> None:
     axes[-1, 1].set_xlim(0, 1.1 * pi[list(OVENS.values())].max())
     axes[-1, 1].xaxis.set_major_formatter("{x:.0%}")
     axes[-1, 1].set_xlabel("Share of on time", color=INK)
-    fig.savefig(DOCS / "levels_example.png", dpi=100)
+    fig.savefig(IMAGES / "levels_example.png", dpi=100)
 
 
 # README per-phase readings: group 9's meter while the HighTemperatureOven heats, then the SolderingOven
@@ -185,19 +186,19 @@ def phases_example() -> None:
     axes[1].legend(loc="upper right", ncols=3, frameon=False, labelcolor=INK)
     axes[-1].xaxis.set_major_formatter(DateFormatter("%H:%M"))
     axes[-1].set_xlabel("5 December 2017 (UTC)", color=INK)
-    fig.savefig(DOCS / "phases_example.png", dpi=100)
+    fig.savefig(IMAGES / "phases_example.png", dpi=100)
 
 
 if __name__ == "__main__":
     bell_curves()
-    print("saved", DOCS / "allocation_idea.png")
+    print("saved", IMAGES / "allocation_idea.png")
     if READINGS.exists():  # hipe.py makes every file but the estimates
         phases_example()
-        print("saved", DOCS / "phases_example.png")
+        print("saved", IMAGES / "phases_example.png")
         levels_example()
-        print("saved", DOCS / "levels_example.png")
+        print("saved", IMAGES / "levels_example.png")
     if all(f.exists() for f in (TRUTH, ESTIMATE)):
         hipe_example()
-        print("saved", DOCS / "allocation_example.png")
+        print("saved", IMAGES / "allocation_example.png")
     else:
         print("skipped allocation_example.png: run hipe.py, then allocation.py --dataset hipe --machines 9 --phases")

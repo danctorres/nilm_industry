@@ -86,7 +86,7 @@
 * Variances: Oven 800² = 640,000, Pump 50² = 2,500. The Oven gets 640,000 ÷ 642,500 = 99.6% of the leftover.
 * **Oven ≈ 2,498 W, Pump ≈ 502 W.** The steady Pump stays at its usual power.
 
-![Two bell curves on the same power axis. The Oven's is wide, centred on 2,000 W, and its estimate sits at 2,498 W, 498 W above it. The Pump's is narrow, centred on 500 W, and its estimate sits at 502 W, 2 W above it.](allocation_idea.png)
+![Two bell curves on the same power axis. The Oven's is wide, centred on 2,000 W, and its estimate sits at 2,498 W, 498 W above it. The Pump's is narrow, centred on 500 W, and its estimate sits at 502 W, 2 W above it.](images/allocation_idea.png)
 
 *A dot's height is how likely that power is for that machine. The wide Oven stays high on its curve 498 W above its typical power. The narrow Pump would fall far down its curve after just 100 W. So the most likely split leaves the Pump alone.*
 

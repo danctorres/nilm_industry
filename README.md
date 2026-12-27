@@ -25,9 +25,9 @@ A factory meter reads more than one total:
 
 * **3 wires,** or phases: L1, L2, L3. A machine may use one, two or all three.
 * **2 readings on each:** active power (kW), which does the work, and reactive power (kvar), which flows back and forth without doing any.
-* **So 6 readings.** Each machine moves them its own way, so Gaussian allocation can tell apart machines the total can't.
+* **That makes 6 readings.** Two machines can add the same power to the total but change different readings. That helps Gaussian allocation tell which one is on, and how much it draws.
 
-![Three panels from 08:30 to 09:50 on 5 December 2017: total active power, then active and reactive power on each of the three phases. From 08:40 to 09:23 the HighTemperatureOven heats: the total rises to 5 to 8 kW, and reactive power rises to about +4 kvar on L1 and +3 kvar on L2 and falls to about -3.5 kvar on L3. From 09:17 to 09:44 the SolderingOven heats: the total reaches 12 kW, then cycles, active power rises on L2 and L3 only, and reactive power stays near 0.](docs/phases_example.png)
+![Three panels from 08:30 to 09:50 on 5 December 2017: total active power, then active and reactive power on each of the three phases. From 08:40 to 09:23 the HighTemperatureOven heats: the total rises to 5 to 8 kW, and reactive power rises to about +4 kvar on L1 and +3 kvar on L2 and falls to about -3.5 kvar on L3. From 09:17 to 09:44 the SolderingOven heats: the total reaches 12 kW, then cycles, active power rises on L2 and L3 only, and reactive power stays near 0.](docs/images/phases_example.png)
 
 *The two ovens load the phases differently, in both active and reactive power.*
 
@@ -59,7 +59,7 @@ Every Python folder has a self-check: `uv run src/<folder>/test_<name>.py`.
 * **Why these settings, and what was tried and dropped:** [docs/settings.md](docs/settings.md).
 * **Why the limits exist:** [docs/limits.md](docs/limits.md).
 
-![Two rows, one per oven. Left: its metered power on the morning of 5 December 2017. Right, on the same power axis: the three bell curves Gaussian allocation learned for it, which sit where the meter reads: idle near 100 W, and heating at a few kW.](docs/levels_example.png)
+![Two rows, one per oven. Left: its metered power on the morning of 5 December 2017. Right, on the same power axis: the three bell curves Gaussian allocation learned for it, which sit where the meter reads: idle near 100 W, and heating at a few kW.](docs/images/levels_example.png)
 
 *Gaussian allocation learns each oven's power levels without seeing its meter. They match where the meter reads.*
 
@@ -67,7 +67,7 @@ Every Python folder has a self-check: `uv run src/<folder>/test_<name>.py`.
 
 **Gaussian allocation wins on every HIPE group, and the per-phase readings cut its error to a third.**
 
-![Two panels from the morning of 5 December 2017: the metered power of two ovens, each with Gaussian allocation's estimate from the per-phase readings, which follows both meters closely.](docs/allocation_example.png)
+![Two panels from the morning of 5 December 2017: the metered power of two ovens, each with Gaussian allocation's estimate from the per-phase readings, which follows both meters closely.](docs/images/allocation_example.png)
 
 *From the per-phase readings, Gaussian allocation follows both ovens' meters.*
 
